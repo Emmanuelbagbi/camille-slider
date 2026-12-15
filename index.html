@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#141414" />
+    <title>Independent Designer &amp; Art Director</title>
+    <meta
+      name="description"
+      content="Independent Interactive Designer & Art Director specializing in art direction for immersive & interactive web experiences."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Critical preloader & base styles to prevent FOUC -->
+    <style>
+      html {
+        -webkit-text-size-adjust: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        cursor: default;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a,
+      body,
+      button,
+      div,
+      footer,
+      form,
+      h1,
+      h2,
+      h3,
+      header,
+      html,
+      img,
+      input,
+      label,
+      li,
+      nav,
+      p,
+      select,
+      span,
+      table,
+      textarea,
+      ul {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font: inherit;
+        font-size: 100%;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        display: block;
+        box-sizing: border-box;
+        border-radius: 0;
+        outline: 0;
+        background: 0 0;
+        color: inherit;
+      }
+      li,
+      ul {
+        list-style: none;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a,
+      img,
+      picture,
+      svg,
+      video {
+        display: block;
+      }
+      img,
+      svg,
+      video {
+        width: 100%;
+        height: auto;
+      }
+      svg {
+        height: 100%;
+      }
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+          Helvetica, Arial, sans-serif;
+        background: #141414;
+        color: #fff;
+        overflow: hidden;
+      }
+      #load,
+      #load-bg,
+      .iss-w {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #load {
+        z-index: 9996;
+        position: fixed;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #load-bg,
+      .iss-w {
+        position: absolute;
+        background: #141414;
+      }
+      #load-no {
+        position: relative;
+        letter-spacing: 0.05em;
+        overflow: hidden;
+      }
+      #load-no div {
+        will-change: transform;
+        transform: translate3d(0, 300%, 0);
+      }
+      @media (min-aspect-ratio: 16/9) {
+        #load-no {
+          font-size: 1.6667vh;
+          line-height: 2.0833vh;
+        }
+      }
+      @media (max-aspect-ratio: 16/9) {
+        #load-no {
+          font-size: 0.9375vw;
+          line-height: 1.1719vw;
+        }
+      }
+      .iss-w {
+        z-index: 9999;
+        position: fixed;
+        text-align: center;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+      }
+      .iss {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        top: calc(50% - 9px);
+        padding: 0 30px;
+        box-sizing: border-box;
+      }
+    </style>
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="load">
+      <div id="load-bg"></div>
+      <div id="load-no"><div>0%</div></div>
+    </div>
+
+    <noscript>
+      <div class="iss-w">
+        <div class="iss">Please enable JavaScript to view this website.</div>
+      </div>
+    </noscript>
+
+    <script defer src="./js/data.js"></script>
+    <script defer src="./js/engine.js"></script>
+    <script defer src="./js/pages.js"></script>
+    <script defer src="./script.js"></script>
+  </body>
+</html>
