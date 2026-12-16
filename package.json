@@ -4,7 +4,6 @@
   "private": true,
   "description": "Independent Interactive Designer & Art Director portfolio site.",
   "scripts": {
-    "start": "node server.mjs",
-    "serve": "node server.js"
+    "serve": "node server.mjs"
   }
 }
