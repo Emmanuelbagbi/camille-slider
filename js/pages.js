@@ -755,7 +755,7 @@
         plane.lerp.w = fullW;
         plane.lerp.h = fullH;
         plane.intro.x = this.tex[t].x;
-        plane.intro.y = this.tex[t].y;
+        plane.intro.y = this.tex[t].y + this.y[t];
         plane.intro.w = this.tex[t].w;
         plane.intro.h = this.tex[t].h;
         plane.intro.scale = this.tex[t].scale;
@@ -2639,7 +2639,14 @@
       new R.ROR(this.resize).on();
       this.raf.run();
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => this.resize());
+        document.fonts.ready.then(() => {
+          if (!window._A.is.ho) {
+            this.wo.resizeA();
+            this.ab.resize();
+            this.s.resize();
+            if (this.sIntersect) this.sIntersect.resize();
+          }
+        });
       }
     }
     on() {

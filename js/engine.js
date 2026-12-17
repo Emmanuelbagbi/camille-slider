@@ -669,7 +669,7 @@
         const style = this.v.el[i].style;
         ln.curr[i] = this.lerp(ln.start[i], ln.end[i]);
         style.strokeDashoffset = ln.curr[i];
-        if (this.v.prog === 0) style.opacity = 1;
+        style.opacity = 1;
       }
     }
 
@@ -1552,7 +1552,7 @@
       }
     }
 
-    draw(activeFrame) {
+    draw() {
       const A = window._A;
       const winW = A.win.w;
       const winH = A.win.h;
@@ -1569,12 +1569,11 @@
             x < winW && x + w > 0 && y < winH && y + h > 0 &&
             p.lerp.opacity > 0 && w > 0 && h > 0;
 
-          if (visible && (activeFrame || A.mutating)) {
-            if (p.out) p.out = false;
+          if (visible) {
+            p.out = false;
             p.geo.draw(p);
-          } else if (!p.out) {
+          } else {
             p.out = true;
-            p.geo.draw(p);
           }
         }
       }
@@ -1676,17 +1675,19 @@
         return;
       }
 
-      if (active || A.mutating) {
-        A.rgl.clear();
+      if (!active && !A.mutating) {
+        return;
       }
+
+      A.rgl.clear();
 
       for (let i = 0; i < list.length; i++) {
         const key = list[i];
         if (key === "/") {
-          planes.large.draw(active);
-          planes.small.draw(active);
+          planes.large.draw();
+          planes.small.draw();
         } else if (planes[key]) {
-          planes[key].draw(active);
+          planes[key].draw();
         }
       }
       this.hadDrawLastFrame = true;
@@ -1746,178 +1747,9 @@
     }
   }
 
-  // =========================================================================
-  // 5x5 Staggered Column WebGL Preloader Mosaic
-  // =========================================================================
-
-  class Load {
-    constructor() {
-      this.moving = false;
-    }
-
-    intro() {
-      const A = window._A;
-      this.url = A.route.new.url;
-      this.isHome = A.is.ho;
-      this.isWork = A.is.wo;
-      this.isAbout = A.is.ab;
-
-      const glPlanes = A.rgl._;
-      this.texLoad = glPlanes.load.plane;
-      this.texL = glPlanes.load.planeL;
-      this.tex = [];
-      this.y = [];
-
-      if (this.isHome) {
-        this.texLarge = glPlanes.large.plane;
-        this.texMain = this.texLarge[0];
-        this.texSmall = glPlanes.small.plane;
-        this.texSmallL = glPlanes.small.planeL;
-      } else if (this.isWork) {
-        this.texMain = glPlanes[this.url].plane[0];
-      } else {
-        this.texMain = this.texLoad[12];
-      }
-
-      this.resizeA();
-    }
-
-    resizeA() {
-      const A = window._A;
-      if (!A.introducing) return;
-
-      const winW = A.win.w;
-      const winH = A.win.h;
-      const gap = 30 * A.winWpsdW;
-      const tileW = (winW - 4 * gap) / 4;
-      const tileH = (tileW * winH) / winW;
-      const stepY = tileH + gap;
-      const stepX = tileW + gap;
-      const halfStepY = 0.5 * stepY;
-      const n = winH + 0.5 * (5 * tileH + 4 * gap - winH);
-      const p = 12 * tileH;
-
-      const fullW = winW + 2;
-      const fullH = winH + 2;
-      const bigGap = (gap * fullW) / tileW;
-      const fullStepY = fullH + bigGap;
-      const fullStepX = fullW + bigGap;
-
-      for (let t = 0; t < this.texL; t++) {
-        const isCenter = t === 12;
-        const col = Math.floor(t / 5);
-        const isOdd = col % 2 === 1;
-        const colOff = col - 2;
-        const colDist = Math.abs(colOff);
-        const row = t % 5;
-        const rowOff = row - 2;
-
-        this.y[t] = isOdd
-          ? -(n - halfStepY + (4 - row) * p + colDist * tileH + 20)
-          : n + row * p + colDist * tileH + 20;
-
-        const gridX = 0.5 * (winW - tileW) + colOff * stepX;
-        const gridY = 0.5 * (winH - tileH) + rowOff * stepY - (isOdd ? halfStepY : 0);
-        const expX = 0.5 * (winW - fullW) + colOff * fullStepX;
-        const expY = 0.5 * (winH - fullH) + rowOff * fullStepY - (isOdd ? 0.5 * fullStepY : 0);
-
-        this.tex[t] = {
-          x: gridX - expX,
-          y: gridY - expY,
-          w: tileW - fullW,
-          h: tileH - fullH,
-          scale: isCenter ? 0.5 : 0,
-        };
-
-        const plane = isCenter ? this.texMain : this.texLoad[t];
-        plane.lerp.x = expX;
-        plane.lerp.y = expY;
-        plane.lerp.w = fullW;
-        plane.lerp.h = fullH;
-        plane.intro.x = this.tex[t].x;
-        plane.intro.y = this.tex[t].y + this.y[t];
-        plane.intro.w = this.tex[t].w;
-        plane.intro.h = this.tex[t].h;
-        plane.intro.scale = this.tex[t].scale;
-      }
-
-      if (this.isHome) {
-        const small = A.e.ho.gl.data.in.small;
-        this.bottomY = winH + small.gap.x - small.y;
-      }
-    }
-
-    fx(opts) {
-      if (this.isHome) {
-        for (let k = 0; k < this.texSmallL; k++) {
-          (k === 0 ? this.texSmall : this.texLarge)[9 * k].intro.y = this.bottomY;
-        }
-      }
-
-      const easeCols = R.Ease4([0.8, 0, 0.1, 1]);
-      const easeZoom = R.Ease4([0.72, 0, 0.11, 1]);
-
-      this.introFx = new R.M({
-        d: 5000,
-        e: "linear",
-        delay: opts.delay,
-        update: (v) => {
-          this.moving = true;
-          const prog = v.prog;
-          const colP = easeCols(R.iLerp(0, 0.65, prog));
-          const zoomP = easeZoom(R.iLerp(0.4, 1, prog));
-          for (let t = 0; t < this.texL; t++) {
-            const plane = t === 12 ? this.texMain : this.texLoad[t];
-            const colOffset = R.Lerp(this.y[t], 0, colP);
-            plane.intro.x = R.Lerp(this.tex[t].x, 0, zoomP);
-            plane.intro.y = R.Lerp(this.tex[t].y, 0, zoomP) + colOffset;
-            plane.intro.w = R.Lerp(this.tex[t].w, 0, zoomP);
-            plane.intro.h = R.Lerp(this.tex[t].h, 0, zoomP);
-            plane.intro.scale = R.Lerp(this.tex[t].scale, 0, zoomP);
-          }
-        },
-        cb: () => {
-          this.moving = false;
-        },
-      });
-
-      const thumbAnims = [];
-      if (this.isHome) {
-        for (let k = 0; k < this.texSmallL; k++) {
-          thumbAnims[k] = new R.M({
-            d: 1500,
-            e: "o6",
-            delay: 3200 + 50 * k,
-            update: (v) => {
-              this.moving = true;
-              (k === 0 ? this.texSmall : this.texLarge)[9 * k].intro.y = R.Lerp(
-                this.bottomY,
-                0,
-                v.progE
-              );
-            },
-            cb: () => {
-              this.moving = false;
-            },
-          });
-        }
-      }
-
-      return {
-        play: () => {
-          this.introFx.play();
-          if (this.isHome) {
-            for (let k = 0; k < this.texSmallL; k++) thumbAnims[k].play();
-          }
-        },
-      };
-    }
-  }
-
   window.ENGINE_CORE = {
     Anima,
     SLine,
     RGL,
-    Load,
   };
 })();
